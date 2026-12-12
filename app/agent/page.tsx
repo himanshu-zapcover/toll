@@ -45,6 +45,7 @@ export default function AgentPage() {
   const [input, setInput] = useState(QUESTION);
   const [started, setStarted] = useState(false);
   const nextId = useRef(1);
+  const tokenRef = useRef<string | null>(null);
   const gen = useRef(0); // bumped on reset so in-flight steps stop appending
   const spent = useRef({ cents: 0, calls: 0 });
   const endRef = useRef<HTMLDivElement>(null);
@@ -108,7 +109,9 @@ export default function AgentPage() {
     const path = `/r/${step.id}`;
     const url = `${path}?return=agent`; // so Checkout sends the human back to this chat
     const next = () => void buy(g, i + 1);
-    const token = localStorage.getItem(TOKEN_KEY);
+    // Memory first: another Toll tab can clear localStorage, and that must not lose the wallet mid-run.
+    const token = tokenRef.current ?? localStorage.getItem(TOKEN_KEY);
+    tokenRef.current = token;
     if (!quiet) await say(g, "agent", step.say);
     await say(g, "detail", `GET ${path}${token ? "  (Authorization: Bearer …)" : "  (no token)"}`);
     if (g !== gen.current) return;
@@ -137,6 +140,7 @@ export default function AgentPage() {
 
     if (r.status === 402 && reason === "payment_required" && r.json?.topup_url && r.json?.claim_url) {
       localStorage.removeItem(TOKEN_KEY); // a stored token that still gets the paywall is stale
+      tokenRef.current = null;
       await say(g, "detail", `402 Payment Required · ${price} per request`);
       const p = r.json as Paywall;
       return say(
@@ -224,6 +228,7 @@ export default function AgentPage() {
       if (g !== gen.current) return;
       if (r?.json?.status === "ready" && str(r.json.token)) {
         localStorage.setItem(TOKEN_KEY, str(r.json.token));
+        tokenRef.current = str(r.json.token);
         await say(g, "raj", "Paid $5.");
         await say(g, "agent", "Wallet funded. Stripe told Toll you paid, and I have my token. No sign-up needed.");
         return buy(g, i, true);
@@ -269,6 +274,7 @@ export default function AgentPage() {
   function reset() {
     gen.current += 1;
     localStorage.removeItem(TOKEN_KEY);
+    tokenRef.current = null;
     spent.current = { cents: 0, calls: 0 };
     clicked.current.clear();
     setMsgs([INTRO]);

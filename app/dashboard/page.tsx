@@ -66,7 +66,7 @@ export default function Home() {
       else if (r?.ok) setWallet(await r.json());
     };
     poll();
-    const id = setInterval(poll, 2000);
+    const id = setInterval(poll, 3000);
     return () => clearInterval(id);
   }, [token]);
 
@@ -74,7 +74,7 @@ export default function Home() {
     const poll = () =>
       fetch("/resources").then((r) => r.json()).then((d) => setSources(d.resources ?? [])).catch(() => {});
     poll();
-    const id = setInterval(poll, 2000);
+    const id = setInterval(poll, 5000);
     return () => clearInterval(id);
   }, []);
 

@@ -114,8 +114,11 @@ async function getWalletCustomer(customerId: string): Promise<Stripe.Customer | 
   try {
     const c = await stripe().customers.retrieve(customerId);
     return !c.deleted && c.metadata.toll_wallet ? c : null;
-  } catch {
-    return null;
+  } catch (e) {
+    // Only "no such customer" means "no wallet". A rate limit or network blip must not look like
+    // an invalid token, or clients throw away a good wallet.
+    if ((e as { code?: string }).code === 'resource_missing') return null;
+    throw e;
   }
 }
 
