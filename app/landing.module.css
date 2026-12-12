@@ -113,3 +113,5 @@
   .connect { padding: 26px; }
   .nav a:not(.navBtn) { display: none; }
 }
+
+.std { margin: 18px auto 0; max-width: 40em; font-size: 15px; color: var(--muted); }

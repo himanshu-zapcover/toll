@@ -136,6 +136,11 @@ export default function Home() {
                 <span className="label">Per-request limit {money(wallet.max_per_request_cents)}</span>
               </div>
               <progress id="cap" value={wallet.spent_today_cents} max={wallet.daily_cap_cents || 1} />
+              {wallet.daily_cap_cents > 0 && wallet.spent_today_cents >= wallet.daily_cap_cents * 0.8 && (
+                <p className="notice" role="status">
+                  Spending alert: {Math.round((wallet.spent_today_cents / wallet.daily_cap_cents) * 100)}% of today&apos;s cap is used. New requests over the cap wait for your approval.
+                </p>
+              )}
 
               <h3>Spend by source</h3>
               {spend.length ? (

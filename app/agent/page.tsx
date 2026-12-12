@@ -64,6 +64,26 @@ function chip(text: string, src: string): { icon: string; kind: "ok" | "lock"; l
   return { icon: "•", kind: "lock", label: text };
 }
 
+/** Agent text, typed out, with [n] citations linking to the source cards. Full text is laid out from the start so nothing jumps. */
+function Rich({ text, animate }: { text: string; animate: boolean }) {
+  const [n, setN] = useState(() =>
+    animate && typeof window !== "undefined" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : text.length,
+  );
+  useEffect(() => {
+    if (n >= text.length) return;
+    const t = setTimeout(() => setN((x) => x + 4), 16);
+    return () => clearTimeout(t);
+  }, [n, text.length]);
+  const cite = (part: string, i: number) =>
+    /^\[\d\]$/.test(part) ? <a key={i} className={s.cite} href={`#src-${part[1]}`}>{part}</a> : part;
+  return (
+    <>
+      {text.slice(0, n).split(/(\[\d\])/).map(cite)}
+      {n < text.length && <span style={{ visibility: "hidden" }}>{text.slice(n)}</span>}
+    </>
+  );
+}
+
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const str = (v: unknown) => (typeof v === "string" ? v : "");
 const money = (cents: unknown) => (typeof cents === "number" ? `$${(cents / 100).toFixed(2)}` : "");
@@ -101,6 +121,7 @@ export default function AgentPage() {
 
   // Back from Stripe Checkout (/agent?session=cs_...): restore the chat, claim the token, carry on.
   const resumed = useRef(false);
+  const animFrom = useRef(1); // the greeting (id 0) is server-rendered, so it is not typed
   useEffect(() => {
     const session = new URLSearchParams(window.location.search).get("session");
     if (!session || resumed.current) return;
@@ -113,6 +134,7 @@ export default function AgentPage() {
         i = saved.i;
         spent.current = saved.spent;
         nextId.current = Math.max(0, ...saved.msgs.map((m) => m.id)) + 1;
+        animFrom.current = nextId.current; // restored messages appear at once
         setMsgs(saved.msgs);
       }
     } catch {}
@@ -311,6 +333,7 @@ export default function AgentPage() {
         `Paid sources used: ${seen.current.paths.size}, one of them on the publisher's own site.`,
         `Balance left: ${seen.current.balance || "see the wallet"}.`,
         "One wallet, one sign-up, one Stripe invoice.",
+        ...(cents >= 160 ? ["Spending alert: you have used over 80% of today's $2.00 cap."] : []),
       ].join("\n"),
       {
         actions: [
@@ -401,7 +424,7 @@ export default function AgentPage() {
             const publisher = (lines[1] ?? "").replace("Publisher: ", "");
             const n = ++cardNo;
             return (
-              <div key={m.id} className={`${s.msg} ${s.source}`}>
+              <div key={m.id} id={`src-${n}`} className={`${s.msg} ${s.source}`}>
                 <div className={s.srcHead}>
                   <span className={s.srcIcon} aria-hidden="true">{publisher[0]}</span>
                   <div>
@@ -426,7 +449,7 @@ export default function AgentPage() {
                 </span>
               )}
               {m.who === "raj" && <span className={s.who}>Raj</span>}
-              <p className={s.text}>{m.text}</p>
+              <p className={s.text}>{m.who === "agent" ? <Rich text={m.text} animate={m.id >= animFrom.current} /> : m.text}</p>
               {pay ? (
                 <div className={s.sheet}>
                   <div className={s.sheetTop}><span>Toll wallet top-up</span><strong>$5.00</strong></div>
@@ -488,7 +511,7 @@ export default function AgentPage() {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           disabled={started}
-          placeholder={started ? "The agent is working…" : "Ask something"}
+          placeholder={!started ? "Ask something" : last?.actions?.some((a) => a.href) ? "Done. Start a fresh demo to run again." : "The agent is working…"}
         />
         <button type="submit" disabled={started || !input.trim()}>Send</button>
       </form>

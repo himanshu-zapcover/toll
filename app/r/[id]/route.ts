@@ -57,6 +57,22 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
             cursor: { config: { mcpServers: { toll: { url: `${base}/mcp` } } }, steps: 'Add config to .cursor/mcp.json' },
             claude_code: `claude mcp add --transport http toll ${base}/mcp`,
           },
+          // Shaped like x402 payment requirements so agents built for that pattern can parse it.
+          // Settlement here is Stripe Checkout, not an on-chain transfer.
+          x402Version: 1,
+          accepts: [
+            {
+              scheme: 'stripe-checkout',
+              network: 'stripe',
+              maxAmountRequired: String(r.resource.price_cents),
+              asset: 'usd',
+              payTo: 'toll',
+              resource: `${base}/r/${id}`,
+              description: `${r.resource.name}: ${price} per request, paid from a prepaid Toll wallet`,
+              mimeType: 'application/json',
+              extra: { topup_url, claim_url, topup_amount_cents: TOPUP_CENTS },
+            },
+          ],
           how_to_pay: [
             `1. Show your human this link and ask them to pay ${topup}: ${topup_url}`,
             `2. Poll GET ${claim_url} every few seconds. It returns 202 {"status":"pending"} until the payment lands, then 200 {"status":"ready","token":"..."}.`,

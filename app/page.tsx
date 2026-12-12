@@ -140,6 +140,7 @@ export default function Landing() {
           <ul className={s.chips}>
             {stripe.map((x) => <li key={x}>{x}</li>)}
           </ul>
+          <p className={s.std}>Every 402 also carries x402-style payment requirements, so agents built for the emerging agent-payment standards can read the price and how to pay.</p>
         </section>
 
         <footer className={s.footer}>
