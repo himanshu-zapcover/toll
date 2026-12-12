@@ -233,7 +233,7 @@ export async function charge(customerId: string | null, resourceId: string): Pro
       day: today(),
       spent_today_cents: String(w.spent_today_cents + price),
       spend: JSON.stringify(w.spend_by_source),
-      approved: '', // a one-off approval is used up by this call
+      approved: w.approved === resource.id ? '' : w.approved, // a one-off approval is used up only by its own resource
     },
   });
   await Promise.all([

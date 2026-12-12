@@ -1,0 +1,12 @@
+{
+  "note": "Sample data for the Toll demo",
+  "title": "EV charging in Europe: 2027 outlook (premium report)",
+  "summary": "Public charging keeps growing faster than the EV fleet, but the money moves to fast charging and to grid connections.",
+  "findings": [
+    "Public charge points in Europe pass 1.4 million in 2027, up about 25% on 2026.",
+    "Fast chargers (150 kW+) are under 20% of points but take over half of charging revenue.",
+    "Grid connection lead times, not hardware, are the main bottleneck: 12 to 24 months in Germany and the Netherlands.",
+    "The Nordics have the most spare grid capacity, so new fast-charging hubs get built there first."
+  ],
+  "forecast_2027": { "public_points": 1400000, "fast_share_pct": 19, "market_size_eur_bn": 9.5 }
+}

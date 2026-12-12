@@ -1,0 +1,17 @@
+{
+  "note": "Sample data for the Toll demo",
+  "title": "EV charging market, Europe (public charge points)",
+  "publisher": "Maya's EV data, Berlin",
+  "year": 2026,
+  "europe_total_public_points": 1120000,
+  "yoy_growth_pct": 27,
+  "countries": [
+    { "country": "Netherlands", "public_points": 198000, "fast_share_pct": 5, "evs_per_point": 4 },
+    { "country": "Germany", "public_points": 176000, "fast_share_pct": 22, "evs_per_point": 14 },
+    { "country": "France", "public_points": 168000, "fast_share_pct": 18, "evs_per_point": 11 },
+    { "country": "United Kingdom", "public_points": 86000, "fast_share_pct": 20, "evs_per_point": 17 },
+    { "country": "Italy", "public_points": 68000, "fast_share_pct": 19, "evs_per_point": 6 },
+    { "country": "Sweden", "public_points": 61000, "fast_share_pct": 12, "evs_per_point": 10 },
+    { "country": "Norway", "public_points": 34000, "fast_share_pct": 31, "evs_per_point": 27 }
+  ]
+}
