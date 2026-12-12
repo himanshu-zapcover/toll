@@ -153,6 +153,7 @@ export default function Home() {
               )}
 
               <h3>Bill so far</h3>
+              <p className="label">Live Stripe invoice preview from meter events. Stripe aggregates usage about a minute behind.</p>
               {wallet.bill_so_far ? (
                 <div className="stats">
                   <div>

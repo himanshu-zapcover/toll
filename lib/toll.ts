@@ -3,7 +3,7 @@
 // under-charge; move the ledger to a real DB with transactions before real money.
 import Stripe from 'stripe';
 import crypto from 'node:crypto';
-import { checkBudget, toCents, type Denial } from './rules';
+import { checkBudget, toCents, type Denial } from './rules.ts';
 
 export const METER_EVENT = 'toll_request';
 export const PRICE_LOOKUP_KEY = 'toll_request_usd';
