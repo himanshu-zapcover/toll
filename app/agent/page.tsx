@@ -47,6 +47,22 @@ function excerpt(j: J, charged: string): string {
   return lines.join("\n");
 }
 
+const NAMES: Record<string, string> = {
+  "/r/maya-ev-data": "Maya's EV data",
+  "/r/nordic-grid-stats": "Nordic Grid Institute",
+  "/demo-seller/ev-report": "Maya's own site",
+  "/r/ev-premium-report": "ChargeScope premium report",
+};
+/** Product view of an HTTP log line. The raw line stays available in Developer view. */
+function chip(text: string, src: string): { icon: string; kind: "ok" | "lock"; label: string } | null {
+  if (text.startsWith("GET")) return null;
+  const paid = /^200 OK · charged (\S+) · balance (\S+)/.exec(text);
+  if (paid) return { icon: "✓", kind: "ok", label: `Paid ${src} · ${paid[1]} · balance ${paid[2]}` };
+  if (text.startsWith("402 Payment Required")) return { icon: "🔒", kind: "lock", label: `${src} · ${text.split("· ")[1] ?? ""} · payment needed` };
+  if (text.startsWith("402")) return { icon: "🔒", kind: "lock", label: `${src} · paused by your spending limit` };
+  return { icon: "•", kind: "lock", label: text };
+}
+
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const str = (v: unknown) => (typeof v === "string" ? v : "");
 const money = (cents: unknown) => (typeof cents === "number" ? `$${(cents / 100).toFixed(2)}` : "");
@@ -286,9 +302,9 @@ export default function AgentPage() {
       "agent",
       [
         "Here is what I found:",
-        "1. Public charging keeps growing faster than the EV fleet.",
-        "2. Revenue is shifting to fast charging.",
-        "3. The Nordics have the most spare grid capacity.",
+        "1. Public charging keeps growing faster than the EV fleet. [1][4]",
+        "2. Revenue is shifting to fast charging. [3][4]",
+        "3. The Nordics have the most spare grid capacity. [2]",
         "",
         `Total spent: $${(cents / 100).toFixed(2)} across ${calls} paid call${calls === 1 ? "" : "s"}.`,
         `Paid sources used: ${seen.current.paths.size}, one of them on the publisher's own site.`,
@@ -332,11 +348,20 @@ export default function AgentPage() {
     void say(g, "raj", q).then(() => buy(g, 0));
   }
 
+  const [dev, setDev] = useState(false);
+  const balance = [...msgs].reverse().map((m) => (m.who === "detail" ? /balance (\$[\d.]+)/.exec(m.text)?.[1] : undefined)).find(Boolean);
+  const last = msgs[msgs.length - 1];
+  const busy = started && !last?.actions && last?.who !== "error";
+  let src = "";
+  let cardNo = 0;
+
   return (
     <div className={s.page}>
       <nav className={s.top} aria-label="Main">
         <Link className={s.brand} href="/">Toll</Link>
         <span style={{ display: "flex", gap: 16, alignItems: "center" }}>
+          {balance && <span className={s.pill} aria-label="Wallet balance">Wallet {balance}</span>}
+          <button type="button" className="link" aria-pressed={dev} onClick={() => setDev((d) => !d)}>{dev ? "Hide developer view" : "Developer view"}</button>
           <button type="button" className="link" onClick={reset}>Start fresh demo</button>
           <Link href="/dashboard">View dashboard</Link>
         </span>
@@ -348,27 +373,87 @@ export default function AgentPage() {
       </p>
 
       <div className={s.list} role="log" aria-live="polite" aria-label="Conversation">
-        {msgs.map((m) => (
-          <div key={m.id} className={`${s.msg} ${s[m.who]}`}>
-            {(m.who === "agent" || m.who === "raj") && <span className={s.who}>{m.who === "agent" ? "Agent" : "Raj"}</span>}
-            {m.who === "detail" && <span className={s.tag}>HTTP</span>}
-            <p className={s.text}>{m.text}</p>
-            {m.actions && (
-              <div className={s.actions}>
-                {m.actions.map((a) =>
-                  a.href ? (
-                    <Link key={a.label} className={s.btn} href={a.href}>{a.label}</Link>
-                  ) : (
-                    <button key={a.label} type="button" className={a.secondary ? s.secondary : undefined} onClick={() => click(m.id, a)}>
-                      {a.label}
-                    </button>
-                  ),
-                )}
+        {msgs.map((m) => {
+          if (m.who === "detail") {
+            const get = /^GET (\S+)/.exec(m.text);
+            if (get) src = NAMES[get[1]] ?? get[1];
+            if (dev)
+              return (
+                <div key={m.id} className={`${s.msg} ${s.detail}`}>
+                  <span className={s.tag}>HTTP</span>
+                  <p className={s.text}>{m.text}</p>
+                </div>
+              );
+            const c = chip(m.text, src);
+            return c ? (
+              <div key={m.id} className={`${s.msg} ${s.chip} ${s[c.kind]}`}>
+                <span aria-hidden="true">{c.icon}</span>
+                {c.label}
               </div>
-            )}
-            {m.hint && <p className={s.hint}>{m.hint}</p>}
+            ) : null;
+          }
+          if (m.who === "card") {
+            const lines = m.text.split("\n");
+            const publisher = (lines[1] ?? "").replace("Publisher: ", "");
+            const n = ++cardNo;
+            return (
+              <div key={m.id} className={`${s.msg} ${s.source}`}>
+                <div className={s.srcHead}>
+                  <span className={s.srcIcon} aria-hidden="true">{publisher[0]}</span>
+                  <div>
+                    <strong>{lines[0]}</strong>
+                    <span>{publisher}</span>
+                  </div>
+                  <span className={s.cite}>[{n}]</span>
+                </div>
+                <ul>
+                  {lines.slice(2, -1).map((l) => <li key={l}>{l.replace(/^• /, "")}</li>)}
+                </ul>
+                <p className={s.srcFoot}>{lines[lines.length - 1]}</p>
+              </div>
+            );
+          }
+          const pay = m.actions?.find((a) => a.label.startsWith("Add $5"));
+          return (
+            <div key={m.id} className={`${s.msg} ${s[m.who]}`}>
+              {m.who === "agent" && (
+                <span className={s.who}>
+                  <span className={s.avatar} aria-hidden="true">T</span>Research agent · powered by Toll
+                </span>
+              )}
+              {m.who === "raj" && <span className={s.who}>Raj</span>}
+              <p className={s.text}>{m.text}</p>
+              {pay ? (
+                <div className={s.sheet}>
+                  <div className={s.sheetTop}><span>Toll wallet top-up</span><strong>$5.00</strong></div>
+                  <p>One payment, no account. Your agent then pays sources by itself, up to $2 a day.</p>
+                  <button type="button" onClick={() => click(m.id, pay)}>Pay with Stripe</button>
+                  <small>Secured by Stripe Checkout</small>
+                </div>
+              ) : (
+                m.actions && (
+                  <div className={s.actions}>
+                    {m.actions.map((a) =>
+                      a.href ? (
+                        <Link key={a.label} className={s.btn} href={a.href}>{a.label}</Link>
+                      ) : (
+                        <button key={a.label} type="button" className={a.secondary ? s.secondary : undefined} onClick={() => click(m.id, a)}>
+                          {a.label}
+                        </button>
+                      ),
+                    )}
+                  </div>
+                )
+              )}
+              {m.hint && <p className={s.hint}>{m.hint}</p>}
+            </div>
+          );
+        })}
+        {busy && (
+          <div className={`${s.msg} ${s.agent}`} aria-label="The agent is working">
+            <p className={`${s.text} ${s.typing}`}><i /><i /><i /></p>
           </div>
-        ))}
+        )}
         <div ref={endRef} />
       </div>
 
