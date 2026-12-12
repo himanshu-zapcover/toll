@@ -1,0 +1,2 @@
+{ "name": "toll-middleware", "version": "0.1.0", "type": "module", "main": "index.js", "types": "index.d.ts", "license": "MIT",
+  "description": "Charge AI agents per request on your own URL with Toll and Stripe" }

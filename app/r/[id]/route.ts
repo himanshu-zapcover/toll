@@ -8,6 +8,10 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     const base = baseUrl(req);
     const r = await charge(bearer(req), id);
 
+    if (r.ok && new URL(req.url).searchParams.has('charge_only')) {
+      // Used by toll-middleware: the seller serves the content from its own server.
+      return json({ ok: true, resource: id, charged: usd(r.resource.price_cents), balance: usd(r.balance_cents) });
+    }
     if (r.ok) {
       // shortcut: the wallet is charged before the upstream fetch and not refunded on a 502;
       // add a refund (or charge after a successful fetch) before real money.

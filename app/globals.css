@@ -68,3 +68,5 @@ input { font: inherit; color: var(--fg); padding: 10px 12px; border: 1px solid #
 @media (prefers-reduced-motion: reduce) { .flash { animation: none; } }
 td a { word-break: break-all; } th { white-space: nowrap; }
 html { scroll-behavior: smooth; }
+.snippet { margin: 8px 0 12px; padding: 12px 14px; border-radius: 10px; background: #0b1020; color: #e2e8f0; font: 13px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; overflow-x: auto; white-space: pre; }
+details summary { cursor: pointer; font-weight: 600; padding: 6px 0; }

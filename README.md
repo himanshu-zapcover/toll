@@ -59,6 +59,14 @@ Tools: `toll_list_sources`, `toll_fetch`, `toll_claim`, `toll_wallet`.
 
 The server is stateless Streamable HTTP (JSON-RPC over `POST /mcp`, no sessions). The wallet token is passed as an `Authorization: Bearer` header or as a `wallet_token` argument.
 
+## For sellers: put Toll on your site
+
+List a source on the dashboard to get its paid link, then pick one of three ways, from simplest to strongest:
+
+1. **Point AI agents to it.** Add the paid link to your `llms.txt` and as a `<link rel="alternate">` tag. Live example: `/llms.txt` on the demo site lists every source.
+2. **Redirect AI bots to it.** Five lines on your server send GPTBot, ClaudeBot and PerplexityBot to the paid link while humans read for free.
+3. **Toll middleware on your own URL.** `app.use('/ev-report', toll({ resource: 'maya-ev-data' }))` makes your own route return the 402 and charge per request. Code: `packages/toll-middleware`, example: `examples/seller-express`, live: `/demo-seller/ev-report`.
+
 ## Run locally
 
 ```bash

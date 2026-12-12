@@ -20,7 +20,7 @@ export default function Home() {
   const [wallet, setWallet] = useState<Wallet | null>(null);
   const [sources, setSources] = useState<Source[]>([]);
   const [advancing, setAdvancing] = useState(false);
-  const [listed, setListed] = useState<{ paid_url?: string; error?: string } | null>(null);
+  const [listed, setListed] = useState<{ paid_url?: string; id?: string; name?: string; error?: string } | null>(null);
 
   const saveToken = (t: string | null) => {
     if (t) localStorage.setItem(KEY, t);
@@ -259,6 +259,24 @@ export default function Home() {
           </form>
           <div role="status">
             {listed?.paid_url && <p className="notice">Listed. Paid link: <span className="mono">{listed.paid_url}</span></p>}
+            {listed?.paid_url && (
+              <div aria-label="Add to your site">
+                <h3>Add to your site</h3>
+                <p className="label">Three ways, from simplest to strongest. Humans keep reading for free.</p>
+                <details open>
+                  <summary>1. Point AI agents to the paid link (no code)</summary>
+                  <pre className="snippet">{`# llms.txt\n- [${listed.name ?? "Paid source"}](${listed.paid_url}): paid access for AI agents\n\n<!-- in your page <head> -->\n<link rel="alternate" type="application/json" title="AI agent access (paid)" href="${listed.paid_url}">`}</pre>
+                </details>
+                <details>
+                  <summary>2. Redirect AI bots to it (5 lines)</summary>
+                  <pre className="snippet">{`app.get('/your-page', (req, res, next) => {\n  if (/GPTBot|ClaudeBot|PerplexityBot/i.test(req.get('user-agent') ?? ''))\n    return res.redirect(302, '${listed.paid_url}');\n  next(); // humans still read for free\n});`}</pre>
+                </details>
+                <details>
+                  <summary>3. Toll middleware on your own URL (one line)</summary>
+                  <pre className="snippet">{`import { toll } from 'toll-middleware';\n\napp.use('/your-page', toll({ resource: '${listed.id ?? "your-source-id"}' }));`}</pre>
+                </details>
+              </div>
+            )}
             {listed?.error && <p className="error">{listed.error}</p>}
           </div>
         </section>
