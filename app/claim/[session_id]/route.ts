@@ -14,7 +14,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ session_
     }
     if (!customerId) return json({ status: 'pending' }, 202);
     const token = walletToken(customerId);
-    return json({ status: 'ready', token, dashboard_url: `${baseUrl(req)}/#token=${token}` });
+    return json({ status: 'ready', token, dashboard_url: `${baseUrl(req)}/dashboard#token=${token}` });
   } catch (e) {
     if ((e as { code?: unknown })?.code === 'resource_missing') return json({ error: 'unknown_session' }, 404);
     return fail(e);

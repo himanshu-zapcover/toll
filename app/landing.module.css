@@ -1,0 +1,48 @@
+/* Class selectors here outrank the element rules in globals.css (h2, h3, header). */
+.page { max-width: 1120px; }
+
+.top { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 0; }
+.wordmark { font-size: 26px; font-weight: 800; letter-spacing: -0.03em; }
+.nav { display: flex; gap: 24px; font-size: 18px; }
+.nav a { color: var(--fg); text-decoration: none; font-weight: 500; }
+.nav a:hover { color: var(--accent); text-decoration: underline; }
+
+.hero { padding: 96px 0 88px; max-width: 900px; }
+.headline { font-size: clamp(40px, 7.2vw, 84px); letter-spacing: -0.04em; line-height: 1.02; }
+.sub { font-size: clamp(19px, 2.2vw, 26px); color: var(--muted); margin-top: 24px; max-width: 760px; }
+
+.cta { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 40px; }
+.btn { display: inline-block; font-size: 22px; font-weight: 600; text-decoration: none; text-align: center; color: #fff; background: var(--accent); border: 2px solid var(--accent); border-radius: 14px; padding: 18px 36px; }
+.btn:hover { background: #4338ca; border-color: #4338ca; }
+.btnAlt { background: var(--card); color: var(--accent); }
+.btnAlt:hover { background: #eef2ff; border-color: var(--accent); }
+
+.section { margin-bottom: 72px; }
+.h2 { font-size: 32px; letter-spacing: -0.02em; margin-bottom: 24px; }
+
+.steps { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.num { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 20px; font-weight: 700; }
+.h3 { font-size: 22px; text-transform: none; letter-spacing: -0.01em; color: var(--fg); margin: 18px 0 8px; line-height: 1.25; }
+.body { color: var(--muted); font-size: 18px; }
+
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.two .h2 { font-size: 26px; margin-bottom: 14px; }
+.bullets { padding-left: 22px; font-size: 19px; display: grid; gap: 10px; }
+.bullets li::marker { color: var(--accent); }
+
+.stripe { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 24px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+.stripe h2 { font-size: 15px; font-weight: 600; margin: 0; text-transform: uppercase; letter-spacing: 0.06em; }
+.chips { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
+.chips li { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; font-size: 15px; }
+
+.footer { color: var(--muted); font-size: 15px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; }
+
+@media (max-width: 860px) {
+  .steps, .two { grid-template-columns: 1fr; }
+  .hero { padding: 56px 0 56px; }
+  .section { margin-bottom: 48px; }
+}
+@media (max-width: 480px) {
+  .nav { gap: 16px; font-size: 16px; }
+  .btn { width: 100%; padding: 16px 24px; }
+}

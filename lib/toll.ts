@@ -141,8 +141,8 @@ export async function createTopup(base: string, resourceId: string) {
       },
     ],
     metadata: { toll_topup: '1', resource: resourceId },
-    success_url: `${base}/?session={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${base}/`,
+    success_url: `${base}/dashboard?session={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${base}/agent`,
   });
   return { topup_url: s.url!, claim_url: `${base}/claim/${s.id}` };
 }
