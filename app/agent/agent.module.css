@@ -1,0 +1,38 @@
+.page { max-width: 860px; margin: 0 auto; height: 100dvh; display: flex; flex-direction: column; padding: 0 20px; }
+
+.top { display: flex; align-items: baseline; justify-content: space-between; padding: 18px 0; border-bottom: 1px solid var(--line); }
+.brand { font-size: 28px; font-weight: 700; letter-spacing: -0.03em; color: var(--fg); text-decoration: none; }
+
+.list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: 24px 0; }
+
+.msg { max-width: 82%; animation: in 0.25s ease-out; }
+@keyframes in { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) { .msg { animation: none; } }
+
+.who { display: block; font-size: 13px; color: var(--muted); margin: 0 6px 4px; }
+.text { white-space: pre-line; overflow-wrap: anywhere; }
+
+.agent, .error { align-self: flex-start; }
+.agent .text, .error .text { background: var(--card); border: 1px solid var(--line); border-radius: 18px 18px 18px 4px; padding: 14px 18px; font-size: 20px; }
+.error .text { border-color: #fecaca; background: #fef2f2; color: #b91c1c; }
+
+.raj { align-self: flex-end; text-align: right; }
+.raj .text { background: var(--accent); color: #fff; border-radius: 18px 18px 4px 18px; padding: 14px 18px; font-size: 20px; text-align: left; }
+
+.detail { align-self: flex-start; display: flex; gap: 8px; align-items: baseline; margin-left: 6px; max-width: 100%; }
+.detail .text { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; color: var(--muted); }
+.tag { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 700; color: var(--accent); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; background: var(--card); }
+
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+.btn { display: inline-block; font-weight: 600; color: #fff; background: var(--accent); border-radius: 10px; padding: 12px 18px; text-decoration: none; }
+.secondary { background: var(--card); color: var(--fg); border: 1px solid #94a3b8; }
+.hint { font-size: 14px; color: var(--muted); margin: 8px 6px 0; }
+
+.composer { display: grid; grid-template-columns: 1fr auto; gap: 10px; padding: 14px 0 20px; border-top: 1px solid var(--line); }
+.composer input { font-size: 18px; padding: 12px 14px; }
+
+@media (max-width: 480px) {
+  .page { padding: 0 12px; }
+  .msg { max-width: 94%; }
+  .agent .text, .error .text, .raj .text { font-size: 17px; padding: 12px 14px; }
+}

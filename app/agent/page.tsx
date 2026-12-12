@@ -1,0 +1,313 @@
+"use client";
+
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import Link from "next/link";
+import s from "./agent.module.css";
+
+type Action = { label: string; run?: () => void; href?: string; secondary?: boolean };
+type Msg = { id: number; who: "agent" | "raj" | "detail" | "error"; text: string; hint?: string; actions?: Action[] };
+type Paywall = { topup_url?: string; claim_url?: string; price?: string };
+type Reply = { status: number; headers: Headers; text: string; json: Record<string, unknown> | null };
+
+const TOKEN_KEY = "toll_token";
+const QUESTION = "What does the EV charging market in Europe look like?";
+const INTRO: Msg = { id: 0, who: "agent", text: "Hi Raj. I'm your research agent. Ask me something." };
+const STEPS = [
+  { id: "maya-ev-data", say: "Researching. I found a paid source: Maya's EV charging market data." },
+  { id: "nordic-grid-stats", say: "New source, same wallet. Paying silently." },
+  { id: "maya-ev-data", say: "One more look at the first source. Paying silently again." },
+  { id: "ev-premium-report", say: "One premium source left: the EV charging 2027 premium report." },
+];
+const TEST_CARD = "Test card 4242 4242 4242 4242, any future date, any CVC.";
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const str = (v: unknown) => (typeof v === "string" ? v : "");
+const money = (cents: unknown) => (typeof cents === "number" ? `$${(cents / 100).toFixed(2)}` : "");
+/** API URLs may carry another origin (BASE_URL); always call the same origin the page is on. */
+const samePath = (url: string) => {
+  const u = new URL(url, window.location.origin);
+  return u.pathname + u.search;
+};
+
+async function call(path: string, token?: string | null): Promise<Reply> {
+  const res = await fetch(path, { headers: token ? { Authorization: `Bearer ${token}` } : {}, cache: "no-store" });
+  const text = await res.text();
+  let json: Reply["json"] = null;
+  try {
+    json = JSON.parse(text);
+  } catch {}
+  return { status: res.status, headers: res.headers, text, json };
+}
+
+export default function AgentPage() {
+  const [msgs, setMsgs] = useState<Msg[]>([INTRO]);
+  const [input, setInput] = useState(QUESTION);
+  const [started, setStarted] = useState(false);
+  const nextId = useRef(1);
+  const gen = useRef(0); // bumped on reset so in-flight steps stop appending
+  const spent = useRef({ cents: 0, calls: 0 });
+  const endRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [msgs]);
+
+  /** Append a message unless the chat was reset since generation `g`. */
+  async function say(g: number, who: Msg["who"], text: string, extra?: Pick<Msg, "hint" | "actions">) {
+    if (g !== gen.current) return;
+    const id = nextId.current++;
+    setMsgs((m) => [...m, { id, who, text, ...extra }]);
+    await sleep(600);
+  }
+
+  /** Buttons are single-use: the first click removes them, so no step can run twice. */
+  function click(msgId: number, a: Action) {
+    if (clicked.current.has(msgId)) return;
+    clicked.current.add(msgId);
+    setMsgs((m) => m.map((x) => (x.id === msgId ? { ...x, actions: undefined } : x)));
+    a.run?.();
+  }
+  const clicked = useRef(new Set<number>());
+
+  async function fail(g: number, what: string, r: Reply | null, err: unknown, retry: () => void) {
+    const why = r ? `HTTP ${r.status}. ${str(r.json?.error)} ${str(r.json?.message)}`.trim() : `Network error. ${String(err)}`;
+    await say(g, "error", `${what} failed: ${why}`, { actions: [{ label: "Try again", run: retry }] });
+  }
+
+  async function buy(g: number, i: number, quiet = false) {
+    const step = STEPS[i];
+    if (!step) return finish(g);
+    const path = `/r/${step.id}`;
+    const next = () => void buy(g, i + 1);
+    const token = localStorage.getItem(TOKEN_KEY);
+    if (!quiet) await say(g, "agent", step.say);
+    await say(g, "detail", `GET ${path}${token ? "  (Authorization: Bearer …)" : "  (no token)"}`);
+    if (g !== gen.current) return;
+
+    let r: Reply;
+    try {
+      r = await call(path, token);
+    } catch (e) {
+      return fail(g, `GET ${path}`, null, e, () => void buy(g, i, true));
+    }
+    const reason = str(r.json?.reason) || str(r.json?.error);
+    const price = str(r.json?.price) || money(r.json?.price_cents) || "this price";
+
+    if (r.status === 200) {
+      const charged = r.headers.get("x-toll-charged") ?? "?";
+      spent.current.cents += Math.round(parseFloat(charged.replace("$", "")) * 100) || 0;
+      spent.current.calls += 1;
+      await say(g, "detail", `200 OK · charged ${charged} · balance ${r.headers.get("x-toll-balance") ?? "?"}`);
+      const j = r.json;
+      const finding =
+        (i === 3 ? str(j?.summary) || str(j?.title) : str(j?.title) || str(j?.summary)) ||
+        r.text.replace(/\s+/g, " ").slice(0, 140);
+      await say(g, "agent", `Got it: ${finding}`);
+      return next();
+    }
+
+    if (r.status === 402 && reason === "payment_required" && r.json?.topup_url && r.json?.claim_url) {
+      localStorage.removeItem(TOKEN_KEY); // a stored token that still gets the paywall is stale
+      await say(g, "detail", `402 Payment Required · ${price} per request`);
+      const p = r.json as Paywall;
+      return say(
+        g,
+        "agent",
+        `This source costs ${price} per request and I have no wallet yet. 2 paid sources need about $0.30. Add $5 with a $2/day cap to continue?`,
+        { hint: TEST_CARD, actions: [{ label: "Add $5 with Stripe Checkout", run: () => void pay(g, i, p) }] },
+      );
+    }
+
+    if (r.status === 402 && (reason === "daily_cap_exceeded" || reason === "per_request_limit_exceeded") && r.json?.approve_url) {
+      const approveUrl = str(r.json.approve_url);
+      await say(g, "detail", `402 · ${reason}`);
+      const limit =
+        reason === "daily_cap_exceeded"
+          ? `would break your ${money(r.json.daily_cap_cents) || "$2.00"} daily cap`
+          : "is over your per-request limit";
+      return say(
+        g,
+        "agent",
+        `${i === 3 ? "The premium report" : "This source"} costs ${price}, which ${limit}. Toll blocked it. Allow ${price} for this ${i === 3 ? "report" : "request"}?`,
+        {
+          actions: [
+            { label: `Approve ${price}`, run: () => void approve(g, i, approveUrl) },
+            {
+              label: "Skip",
+              secondary: true,
+              run: () => void say(g, "raj", "Skip it.").then(next),
+            },
+          ],
+        },
+      );
+    }
+
+    if (r.status === 402 && reason === "insufficient_balance") {
+      await say(g, "detail", `402 · ${reason}`);
+      return say(g, "agent", `The wallet balance is too low for this ${price} request. Add another $5 to continue?`, {
+        hint: TEST_CARD,
+        actions: [{ label: "Add $5 with Stripe Checkout", run: () => void pay(g, i, null) }],
+      });
+    }
+
+    return fail(g, `GET ${path}`, r, null, () => void buy(g, i, true));
+  }
+
+  /** Open Stripe Checkout in a new tab, then poll claim_url until the wallet token arrives. */
+  async function pay(g: number, i: number, known: Paywall | null) {
+    let p = known;
+    if (!p) {
+      // insufficient_balance carries no topup_url: an unauthenticated call mints a fresh one.
+      // Open the tab now, inside the click, so the popup blocker allows it.
+      const tab = window.open("", "_blank");
+      try {
+        const r = await call(`/r/${STEPS[i].id}`);
+        if (r.status !== 402 || !r.json?.topup_url || !r.json?.claim_url) {
+          tab?.close();
+          return fail(g, "Creating the top-up", r, null, () => void pay(g, i, null));
+        }
+        p = r.json as Paywall;
+        localStorage.removeItem(TOKEN_KEY);
+        if (tab) {
+          tab.opener = null;
+          tab.location.href = p.topup_url!;
+        }
+      } catch (e) {
+        tab?.close();
+        return fail(g, "Creating the top-up", null, e, () => void pay(g, i, null));
+      }
+    } else {
+      window.open(p.topup_url, "_blank", "noopener");
+    }
+    return poll(g, i, p);
+  }
+
+  async function poll(g: number, i: number, p: Paywall) {
+    await say(g, "agent", "Waiting for payment…");
+    const claim = samePath(p.claim_url!);
+    const started = Date.now();
+    while (g === gen.current) {
+      const waited = Date.now() - started;
+      if (waited > 5 * 60_000) {
+        return say(g, "error", "No payment seen after 5 minutes.", {
+          actions: [
+            { label: "Keep waiting", run: () => void poll(g, i, p) },
+            { label: "Open Checkout again", secondary: true, run: () => void pay(g, i, p) },
+          ],
+        });
+      }
+      // after 20s stop relying on the webhook and let /claim fulfil the session itself
+      const r = await call(claim + (waited > 20_000 ? `${claim.includes("?") ? "&" : "?"}force=1` : "")).catch(() => null);
+      if (g !== gen.current) return;
+      if (r?.json?.status === "ready" && str(r.json.token)) {
+        localStorage.setItem(TOKEN_KEY, str(r.json.token));
+        await say(g, "raj", "Paid $5.");
+        await say(g, "agent", "Wallet funded. Stripe told Toll you paid, and I have my token. No sign-up needed.");
+        return buy(g, i, true);
+      }
+      await sleep(2000);
+    }
+  }
+
+  async function approve(g: number, i: number, approveUrl: string) {
+    const retry = () => void approve(g, i, approveUrl);
+    try {
+      const res = await fetch(samePath(approveUrl), { cache: "no-store" });
+      if (!res.ok) return fail(g, "Approval", { status: res.status, headers: res.headers, text: "", json: null }, null, retry);
+    } catch (e) {
+      return fail(g, "Approval", null, e, retry);
+    }
+    await say(g, "raj", "Approved.");
+    return buy(g, i, true);
+  }
+
+  async function finish(g: number) {
+    const { cents, calls } = spent.current;
+    await say(
+      g,
+      "agent",
+      [
+        "Here is what I found:",
+        "1. Public charging keeps growing faster than the EV fleet.",
+        "2. Revenue is shifting to fast charging.",
+        "3. The Nordics have the most spare grid capacity.",
+        "",
+        `Total spent: $${(cents / 100).toFixed(2)} across ${calls} paid call${calls === 1 ? "" : "s"}.`,
+      ].join("\n"),
+      {
+        actions: [
+          { label: "See the wallet and Stripe invoice", href: "/dashboard" },
+          { label: "Start over with a new wallet", secondary: true, run: reset },
+        ],
+      },
+    );
+  }
+
+  function reset() {
+    gen.current += 1;
+    localStorage.removeItem(TOKEN_KEY);
+    spent.current = { cents: 0, calls: 0 };
+    clicked.current.clear();
+    setMsgs([INTRO]);
+    setInput(QUESTION);
+    setStarted(false);
+    startedRef.current = false;
+  }
+
+  const startedRef = useRef(false); // state alone would let a double submit through before re-render
+  function send(e: FormEvent) {
+    e.preventDefault();
+    const q = input.trim();
+    if (!q || startedRef.current) return;
+    startedRef.current = true;
+    setStarted(true);
+    setInput("");
+    const g = gen.current;
+    void say(g, "raj", q).then(() => buy(g, 0));
+  }
+
+  return (
+    <div className={s.page}>
+      <nav className={s.top} aria-label="Main">
+        <Link className={s.brand} href="/">Toll</Link>
+        <Link href="/dashboard">Dashboard</Link>
+      </nav>
+
+      <div className={s.list} role="log" aria-live="polite" aria-label="Conversation">
+        {msgs.map((m) => (
+          <div key={m.id} className={`${s.msg} ${s[m.who]}`}>
+            {(m.who === "agent" || m.who === "raj") && <span className={s.who}>{m.who === "agent" ? "Agent" : "Raj"}</span>}
+            {m.who === "detail" && <span className={s.tag}>HTTP</span>}
+            <p className={s.text}>{m.text}</p>
+            {m.actions && (
+              <div className={s.actions}>
+                {m.actions.map((a) =>
+                  a.href ? (
+                    <Link key={a.label} className={s.btn} href={a.href}>{a.label}</Link>
+                  ) : (
+                    <button key={a.label} type="button" className={a.secondary ? s.secondary : undefined} onClick={() => click(m.id, a)}>
+                      {a.label}
+                    </button>
+                  ),
+                )}
+              </div>
+            )}
+            {m.hint && <p className={s.hint}>{m.hint}</p>}
+          </div>
+        ))}
+        <div ref={endRef} />
+      </div>
+
+      <form className={s.composer} onSubmit={send}>
+        <input
+          aria-label="Ask the research agent"
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          disabled={started}
+          placeholder={started ? "The agent is working…" : "Ask something"}
+        />
+        <button type="submit" disabled={started || !input.trim()}>Send</button>
+      </form>
+    </div>
+  );
+}
