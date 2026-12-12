@@ -1,51 +1,115 @@
-/* Class selectors here outrank the element rules in globals.css (h2, h3, header). */
-.page { max-width: 1120px; }
-
-.top { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 0; }
-.wordmark { font-size: 26px; font-weight: 800; letter-spacing: -0.03em; }
-.nav { display: flex; gap: 24px; font-size: 18px; }
-.nav a { color: var(--fg); text-decoration: none; font-weight: 500; }
-.nav a:hover { color: var(--accent); text-decoration: underline; }
-
-.hero { padding: 96px 0 88px; max-width: 900px; }
-.headline { font-size: clamp(40px, 7.2vw, 84px); letter-spacing: -0.04em; line-height: 1.02; }
-.sub { font-size: clamp(19px, 2.2vw, 26px); color: var(--muted); margin-top: 24px; max-width: 760px; }
-
-.cta { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 40px; }
-.btn { display: inline-block; font-size: 22px; font-weight: 600; text-decoration: none; text-align: center; color: #fff; background: var(--accent); border: 2px solid var(--accent); border-radius: 14px; padding: 18px 36px; }
-.btn:hover { background: #4338ca; border-color: #4338ca; }
-.btnAlt { background: var(--card); color: var(--accent); }
-.btnAlt:hover { background: #eef2ff; border-color: var(--accent); }
-
-.section { margin-bottom: 72px; }
-.h2 { font-size: 32px; letter-spacing: -0.02em; margin-bottom: 24px; }
-
-.steps { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
-.num { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 20px; font-weight: 700; }
-.h3 { font-size: 22px; text-transform: none; letter-spacing: -0.01em; color: var(--fg); margin: 18px 0 8px; line-height: 1.25; }
-.body { color: var(--muted); font-size: 18px; }
-
-.two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
-.two .h2 { font-size: 26px; margin-bottom: 14px; }
-.bullets { padding-left: 22px; font-size: 19px; display: grid; gap: 10px; }
-.bullets li::marker { color: var(--accent); }
-
-.pre { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; margin: 12px 0; overflow-x: auto; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 15px; }
-.steps > div { min-width: 0; }
-
-.stripe { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 24px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
-.stripe h2 { font-size: 15px; font-weight: 600; margin: 0; text-transform: uppercase; letter-spacing: 0.06em; }
-.chips { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
-.chips li { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; font-size: 15px; }
-
-.footer { color: var(--muted); font-size: 15px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; }
-
-@media (max-width: 860px) {
-  .steps, .two { grid-template-columns: 1fr; }
-  .hero { padding: 56px 0 56px; }
-  .section { margin-bottom: 48px; }
+/* Class selectors here outrank the element rules in globals.css (h2, h3, header, main). */
+.wrap { position: relative; overflow: hidden; background: #fff; min-height: 100vh; }
+.glow {
+  position: absolute; inset: -30% -10% auto -10%; height: 900px; pointer-events: none;
+  background:
+    radial-gradient(40% 50% at 78% 30%, rgba(99, 91, 255, 0.20), transparent 70%),
+    radial-gradient(35% 45% at 18% 20%, rgba(0, 212, 255, 0.14), transparent 70%),
+    radial-gradient(30% 40% at 55% 0%, rgba(255, 128, 181, 0.12), transparent 70%);
 }
-@media (max-width: 480px) {
-  .nav { gap: 16px; font-size: 16px; }
-  .btn { width: 100%; padding: 16px 24px; }
+.page { position: relative; max-width: 1160px; margin: 0 auto; padding: 0 24px 56px; }
+.page a:focus-visible { outline: 3px solid #a5b4fc; outline-offset: 3px; border-radius: 6px; }
+
+.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 0; margin: 0; border: 0; }
+.wordmark { display: inline-flex; align-items: center; gap: 10px; font-size: 21px; font-weight: 750; letter-spacing: -0.02em; }
+.logo { width: 22px; height: 22px; border-radius: 7px; background: linear-gradient(135deg, #635bff, #00b8d9); }
+.nav { display: flex; align-items: center; gap: 26px; font-size: 15px; font-weight: 500; }
+.nav a { color: #334155; text-decoration: none; }
+.nav a:hover { color: var(--fg); }
+.nav .navBtn { color: #fff; background: var(--fg); padding: 8px 14px; border-radius: 999px; }
+.nav .navBtn:hover { color: #fff; background: #1e293b; }
+
+.hero { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 56px; align-items: center; padding: 64px 0 80px; }
+.badge {
+  display: inline-flex; align-items: center; gap: 8px; margin: 0 0 22px; padding: 6px 12px;
+  font-size: 13px; font-weight: 600; color: #4338ca; background: rgba(99, 91, 255, 0.09);
+  border: 1px solid rgba(99, 91, 255, 0.22); border-radius: 999px;
+}
+.dot { width: 7px; height: 7px; border-radius: 50%; background: #635bff; }
+.headline { margin: 0; font-size: clamp(42px, 6.2vw, 72px); line-height: 1.03; letter-spacing: -0.04em; font-weight: 760; }
+.grad { background: linear-gradient(90deg, #635bff, #00a3c4); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.sub { margin: 22px 0 0; max-width: 30em; font-size: clamp(18px, 1.7vw, 21px); line-height: 1.55; color: var(--muted); }
+.cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+.btn {
+  display: inline-flex; align-items: center; padding: 14px 24px; border-radius: 999px;
+  font-size: 16px; font-weight: 600; text-decoration: none; color: #fff; background: #635bff;
+  box-shadow: 0 8px 20px -8px rgba(99, 91, 255, 0.7); transition: transform 0.12s, background 0.12s;
+}
+.btn:hover { background: #4f46e5; transform: translateY(-1px); }
+.btnAlt { color: var(--fg); background: #fff; border: 1px solid #cbd5e1; box-shadow: none; }
+.btnAlt:hover { background: #f8fafc; }
+.fine { margin: 20px 0 0; font-size: 14.5px; color: var(--muted); }
+.fine a { color: #4338ca; font-weight: 600; }
+
+.window {
+  margin: 0; border-radius: 16px; background: #0b1020; color: #e2e8f0; overflow: hidden;
+  box-shadow: 0 40px 80px -30px rgba(15, 23, 42, 0.55), 0 0 0 1px rgba(15, 23, 42, 0.08);
+}
+.bar { display: flex; align-items: center; gap: 7px; padding: 12px 14px; background: #131a2e; border-bottom: 1px solid #1f2942; }
+.bar i { width: 11px; height: 11px; border-radius: 50%; background: #334155; }
+.bar span { margin-left: 8px; font-size: 12px; color: #94a3b8; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.code { margin: 0; padding: 22px 22px 26px; font: 14.5px/1.75 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-line; overflow-x: auto; }
+.dim { color: #94a3b8; }
+.key { color: #7dd3fc; }
+.warn { color: #fbbf24; font-weight: 600; }
+.ok { color: #4ade80; font-weight: 600; }
+.note { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12.5px; color: #c7d2fe; background: rgba(99, 91, 255, 0.25); }
+
+.section { padding: 44px 0; }
+.eyebrow { margin: 0 0 10px; font-size: 13px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #635bff; }
+.h2 { margin: 0 0 28px; max-width: 22em; font-size: clamp(26px, 3vw, 36px); line-height: 1.15; letter-spacing: -0.025em; font-weight: 720; text-transform: none; color: var(--fg); }
+.h3 { margin: 0 0 8px; font-size: 19px; line-height: 1.3; letter-spacing: -0.01em; font-weight: 680; text-transform: none; color: var(--fg); }
+.body { margin: 0; font-size: 16px; line-height: 1.6; color: var(--muted); }
+.label { margin: 0 0 6px; font-size: 13px; font-weight: 600; letter-spacing: 0; text-transform: none; color: #94a3b8; }
+
+.card {
+  background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 26px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 32px -18px rgba(15, 23, 42, 0.18);
+}
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.stepHead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+.icon { width: 40px; height: 40px; padding: 9px; border-radius: 12px; color: #635bff; background: rgba(99, 91, 255, 0.1); }
+.num { font-size: 12.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #94a3b8; }
+
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.bullets { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 12px; font-size: 16.5px; color: #334155; }
+.bullets li { position: relative; padding-left: 30px; line-height: 1.45; }
+.bullets li::before {
+  content: "✓"; position: absolute; left: 0; top: 1px; width: 20px; height: 20px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 12px; font-weight: 700; color: #fff; background: #635bff;
+}
+
+.connect {
+  display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 40px; align-items: start; margin: 28px 0;
+  padding: 40px; border-radius: 24px; background: #0b1020; color: #e2e8f0;
+}
+.connect .h2 { color: #fff; margin-bottom: 16px; }
+.connect .body { color: #a5b0c5; }
+.connect .eyebrow { color: #a5b4fc; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 0; }
+.tools code { padding: 5px 10px; border-radius: 8px; font-size: 13px; color: #c7d2fe; background: rgba(99, 91, 255, 0.22); }
+.install { display: grid; gap: 16px; min-width: 0; }
+.install > div { min-width: 0; }
+.pre {
+  margin: 0; padding: 13px 16px; border-radius: 12px; overflow-x: auto;
+  font: 13.5px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; color: #e2e8f0;
+  background: #131a2e; border: 1px solid #1f2942;
+}
+
+.stripe { text-align: center; }
+.chips { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.chips li { padding: 8px 16px; border-radius: 999px; font-size: 14.5px; font-weight: 550; color: #334155; background: #fff; border: 1px solid var(--line); }
+
+.footer {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 28px; padding-top: 24px;
+  border-top: 1px solid var(--line); font-size: 14px; color: var(--muted);
+}
+.footer p { margin: 0; }
+.footer a { color: #4338ca; }
+
+@media (max-width: 900px) {
+  .hero, .connect, .two, .steps { grid-template-columns: 1fr; }
+  .hero { gap: 36px; padding: 36px 0 48px; }
+  .connect { padding: 26px; }
+  .nav a:not(.navBtn) { display: none; }
 }
