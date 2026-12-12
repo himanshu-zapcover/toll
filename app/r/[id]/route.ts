@@ -14,7 +14,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
       let upstream: Response;
       try {
         // target_url is absolute for seller-created resources; seed data may be a path on this site.
-        upstream = await fetch(new URL(r.resource.target_url, base), { cache: 'no-store' });
+        upstream = await fetch(new URL(r.resource.target_url, base), { cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(10000) });
         if (!upstream.ok) throw new Error(`upstream ${upstream.status}`);
       } catch {
         return json({ error: 'upstream_failed', message: 'The seller’s server did not answer. You were charged; contact the seller.' }, 502);
