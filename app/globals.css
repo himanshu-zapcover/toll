@@ -93,3 +93,7 @@ input:focus { border-color: var(--accent); }
 .notice { background: rgba(99, 91, 255, 0.07); border-color: rgba(99, 91, 255, 0.22); border-radius: 12px; }
 th { font-size: 12px; letter-spacing: 0.07em; }
 ol { padding-left: 22px; display: grid; gap: 12px; }
+/* Long snippets wrap inside their card instead of overflowing it. */
+.snippet { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%; }
+.card, .grid > *, ol > li { min-width: 0; }
+.notice { overflow-wrap: anywhere; }
