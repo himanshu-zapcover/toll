@@ -9,7 +9,7 @@ const steps = [
 
 const audiences = [
   ["For sellers", ["No API or billing to build", "Charge amounts too small for cards, because Toll pools them", "Humans still browse free"]],
-  ["For agent owners", ["One wallet for every source", "One daily cap across all sellers", "One Stripe invoice in USD"]],
+  ["For buyers and their AI", ["One wallet for every source", "One daily cap across all sellers", "One Stripe invoice in USD"]],
 ] as const;
 
 const stripe = ["Checkout", "Webhooks", "Customers", "Credit Grants", "Billing Meters", "metered Subscriptions", "Invoices", "Test Clocks"];
@@ -20,8 +20,9 @@ export default function Landing() {
       <header className={s.top}>
         <span className={s.wordmark}>Toll</span>
         <nav aria-label="Main" className={s.nav}>
-          <Link href="/dashboard">Dashboard</Link>
-          <Link href="/agent">Agent demo</Link>
+          <a href="#mcp">Add Toll to your AI</a>
+          <Link href="/dashboard">Manage wallet</Link>
+          <Link href="/agent">Live demo</Link>
         </nav>
       </header>
 
@@ -32,8 +33,12 @@ export default function Landing() {
         </p>
         <div className={s.cta}>
           <Link className={s.btn} href="/dashboard#list-source">I sell data</Link>
-          <Link className={`${s.btn} ${s.btnAlt}`} href="/agent">I run agents</Link>
+          <a className={`${s.btn} ${s.btnAlt}`} href="#mcp">Add Toll to your AI</a>
         </div>
+        <p className={s.sub}>
+          Sellers list here. Buyers never visit: their AI meets Toll at the paywall.{" "}
+          <Link href="/dashboard">Manage wallet</Link> · <Link href="/agent">See a live demo</Link>
+        </p>
       </section>
 
       <section aria-labelledby="how" className={s.section}>
@@ -61,8 +66,8 @@ export default function Landing() {
       </section>
 
       <section aria-labelledby="mcp" className={s.section}>
-        <h2 id="mcp" className={s.h2}>Use with your agent (MCP)</h2>
-        <p className={s.body}>Toll is also an MCP connector. Add it once and your agent can discover sources, pay per request and stay inside your budget.</p>
+        <h2 id="mcp" className={s.h2}>Add Toll to your AI</h2>
+        <p className={s.body}>Buyers stay in Claude, ChatGPT or Cursor. Add the Toll connector (MCP) once, and your AI can discover paid sources, pay per request and stay inside your budget. The first paywall it meets shows you a Stripe Checkout link, and that payment creates your wallet.</p>
         <pre className={s.pre}><code>https://toll-eosin.vercel.app/mcp</code></pre>
         <div className={s.steps}>
           <div>

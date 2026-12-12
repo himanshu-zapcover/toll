@@ -302,6 +302,11 @@ export default function AgentPage() {
         <Link href="/dashboard">View dashboard</Link>
       </nav>
 
+      <p className="notice" role="note">
+        Simulated Claude chat: in real use this happens inside your own AI via the Toll connector.{" "}
+        <Link href="/#mcp">Add Toll to your AI</Link>
+      </p>
+
       <div className={s.list} role="log" aria-live="polite" aria-label="Conversation">
         {msgs.map((m) => (
           <div key={m.id} className={`${s.msg} ${s[m.who]}`}>
