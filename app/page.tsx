@@ -44,6 +44,7 @@ export default function Landing() {
           <nav aria-label="Main" className={s.nav}>
             <a href="#how">How it works</a>
             <a href="#mcp">Connect your AI</a>
+            <Link href="/seller">Sellers</Link>
             <Link href="/dashboard">Wallet</Link>
             <Link className={s.navBtn} href="/agent">Live demo</Link>
           </nav>
@@ -57,7 +58,7 @@ export default function Landing() {
               Toll puts a price on any URL. AI agents pay per request, their humans set the limits, and Stripe moves the money.
             </p>
             <div className={s.cta}>
-              <Link className={s.btn} href="/dashboard#list-source">List a source</Link>
+              <Link className={s.btn} href="/seller">Start earning</Link>
               <a className={`${s.btn} ${s.btnAlt}`} href="#mcp">Add Toll to your AI</a>
             </div>
             <p className={s.fine}>
