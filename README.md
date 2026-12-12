@@ -34,6 +34,31 @@ Live URL: https://toll-eosin.vercel.app
 
 All state lives in Stripe, with no separate database. The real-time balance is kept in Toll's ledger because Credit Grants only apply at invoice time.
 
+## Connect via MCP
+
+Toll is also a remote MCP server, so Claude, Cursor, ChatGPT and agent frameworks can use it as a connector:
+
+```
+https://toll-eosin.vercel.app/mcp
+```
+
+- Claude Code: `claude mcp add --transport http toll https://toll-eosin.vercel.app/mcp`
+- Cursor (`.cursor/mcp.json`):
+
+  ```json
+  {
+    "mcpServers": {
+      "toll": { "url": "https://toll-eosin.vercel.app/mcp" }
+    }
+  }
+  ```
+
+- ChatGPT and Claude apps: Settings, Connectors, Add custom connector, paste the URL above.
+
+Tools: `toll_list_sources`, `toll_fetch`, `toll_claim`, `toll_wallet`.
+
+The server is stateless Streamable HTTP (JSON-RPC over `POST /mcp`, no sessions). The wallet token is passed as an `Authorization: Bearer` header or as a `wallet_token` argument.
+
 ## Run locally
 
 ```bash

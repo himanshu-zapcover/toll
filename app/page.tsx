@@ -60,6 +60,31 @@ export default function Landing() {
         ))}
       </section>
 
+      <section aria-labelledby="mcp" className={s.section}>
+        <h2 id="mcp" className={s.h2}>Use with your agent (MCP)</h2>
+        <p className={s.body}>Toll is also an MCP connector. Add it once and your agent can discover sources, pay per request and stay inside your budget.</p>
+        <pre className={s.pre}><code>https://toll-eosin.vercel.app/mcp</code></pre>
+        <div className={s.steps}>
+          <div>
+            <h3 className={s.h3}>Claude Code</h3>
+            <pre className={s.pre}><code>claude mcp add --transport http toll https://toll-eosin.vercel.app/mcp</code></pre>
+          </div>
+          <div>
+            <h3 className={s.h3}>Cursor (.cursor/mcp.json)</h3>
+            <pre className={s.pre}><code>{`{
+  "mcpServers": {
+    "toll": { "url": "https://toll-eosin.vercel.app/mcp" }
+  }
+}`}</code></pre>
+          </div>
+          <div>
+            <h3 className={s.h3}>ChatGPT and Claude apps</h3>
+            <p className={s.body}>Settings, Connectors, Add custom connector, paste the URL above.</p>
+          </div>
+        </div>
+        <p className={s.body}>Tools: <code>toll_list_sources</code>, <code>toll_fetch</code>, <code>toll_claim</code>, <code>toll_wallet</code>.</p>
+      </section>
+
       <section aria-labelledby="stripe" className={`${s.section} ${s.stripe}`}>
         <h2 id="stripe" className="label">Built on Stripe</h2>
         <ul className={s.chips}>
