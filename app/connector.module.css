@@ -1,0 +1,12 @@
+.box { display: grid; gap: 12px; min-width: 0; }
+.box button { box-shadow: none; transform: none; }
+.lead { font-size: 15px; color: var(--muted); }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.box .tab, .box .tabOn { padding: 6px 14px; border-radius: 999px; font-size: 13.5px; font-weight: 600; }
+.box .tab { color: var(--muted); background: #f1f5f9; }
+.box .tabOn { color: #fff; background: #0b1020; }
+.steps { margin: 0; padding-left: 20px; display: grid; gap: 4px; font-size: 14.5px; color: #334155; }
+.code { display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 14px; border-radius: 12px; background: #0b1020; min-width: 0; }
+.code code { flex: 1; min-width: 0; color: #e2e8f0; font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
+.box .copy { flex: none; padding: 5px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600; color: #c7d2fe; background: rgba(99, 91, 255, 0.3); }
+.open { justify-self: start; font-size: 14.5px; font-weight: 600; color: #4338ca; }

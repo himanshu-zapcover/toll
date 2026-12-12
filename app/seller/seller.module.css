@@ -41,7 +41,7 @@
 
 .payout { display: flex; gap: 16px; align-items: flex-start; }
 .stripeMark { flex: none; width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; font-size: 22px; font-weight: 800; color: #fff; background: #635bff; }
-.soon { margin-left: 6px; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; vertical-align: middle; color: #92400e; background: #fffbeb; border: 1px solid #fde68a; }
+.soon { white-space: nowrap; margin-left: 6px; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; vertical-align: middle; color: #92400e; background: #fffbeb; border: 1px solid #fde68a; }
 
 .table { width: 100%; border-collapse: collapse; font-size: 15px; margin-top: 10px; }
 .table th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; text-align: left; }

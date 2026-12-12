@@ -1,5 +1,6 @@
 "use client";
 
+import { AddToAI } from "../_connector";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import type { Resource, walletView } from "@/lib/toll"; // types only, erased at build
 
@@ -279,6 +280,10 @@ export default function Home() {
             )}
             {listed?.error && <p className="error">{listed.error}</p>}
           </div>
+        </section>
+        <section className="card" aria-labelledby="connector-h">
+          <h2 id="connector-h">Add Toll to your AI</h2>
+          <AddToAI />
         </section>
       </div>
     </main>

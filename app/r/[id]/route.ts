@@ -49,6 +49,14 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
           currency: 'usd',
           topup_url,
           claim_url,
+          install_connector: {
+            message: `Pay once here. To let your AI pay Toll sources automatically next time, add the Toll connector: ${base}/mcp`,
+            mcp_url: `${base}/mcp`,
+            claude: { open: 'https://claude.ai/settings/connectors', steps: 'Settings > Connectors > Add custom connector, paste mcp_url' },
+            chatgpt: { open: 'https://chatgpt.com/#settings/Connectors', steps: 'Settings > Connectors > Create, paste mcp_url' },
+            cursor: { config: { mcpServers: { toll: { url: `${base}/mcp` } } }, steps: 'Add config to .cursor/mcp.json' },
+            claude_code: `claude mcp add --transport http toll ${base}/mcp`,
+          },
           how_to_pay: [
             `1. Show your human this link and ask them to pay ${topup}: ${topup_url}`,
             `2. Poll GET ${claim_url} every few seconds. It returns 202 {"status":"pending"} until the payment lands, then 200 {"status":"ready","token":"..."}.`,

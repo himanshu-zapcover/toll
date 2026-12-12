@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import s from "./agent.module.css";
+import { AddToAI } from "../_connector";
 
 type Action = { label: string; run?: () => void; href?: string; secondary?: boolean };
 type Msg = { id: number; who: "agent" | "raj" | "detail" | "error" | "card"; text: string; hint?: string; actions?: Action[] };
@@ -349,6 +350,9 @@ export default function AgentPage() {
   }
 
   const [dev, setDev] = useState(false);
+  const [nudge, setNudge] = useState(true);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const openConnector = () => dialog.current?.showModal();
   const balance = [...msgs].reverse().map((m) => (m.who === "detail" ? /balance (\$[\d.]+)/.exec(m.text)?.[1] : undefined)).find(Boolean);
   const last = msgs[msgs.length - 1];
   const busy = started && !last?.actions && last?.who !== "error";
@@ -429,6 +433,9 @@ export default function AgentPage() {
                   <p>One payment, no account. Your agent then pays sources by itself, up to $2 a day.</p>
                   <button type="button" onClick={() => click(m.id, pay)}>Pay with Stripe</button>
                   <small>Secured by Stripe Checkout</small>
+                  <button type="button" className={s.alt} onClick={openConnector}>
+                    Or add Toll to Claude, ChatGPT or Cursor so this happens automatically
+                  </button>
                 </div>
               ) : (
                 m.actions && (
@@ -446,6 +453,16 @@ export default function AgentPage() {
                 )
               )}
               {m.hint && <p className={s.hint}>{m.hint}</p>}
+              {nudge && m.who === "agent" && m.text.startsWith("Wallet funded") && (
+                <div className={s.nudge}>
+                  <div>
+                    <strong>Make it permanent: add Toll to your AI</strong>
+                    <span>Next time Claude, ChatGPT or Cursor pays from this wallet by itself.</span>
+                  </div>
+                  <button type="button" onClick={openConnector}>Add Toll</button>
+                  <button type="button" className={s.x} aria-label="Dismiss" onClick={() => setNudge(false)}>×</button>
+                </div>
+              )}
             </div>
           );
         })}
@@ -456,6 +473,14 @@ export default function AgentPage() {
         )}
         <div ref={endRef} />
       </div>
+
+      <dialog ref={dialog} className={s.dialog} aria-labelledby="connector-h">
+        <div className={s.dialogHead}>
+          <h2 id="connector-h">Add Toll to your AI</h2>
+          <button type="button" className={s.x} aria-label="Close" onClick={() => dialog.current?.close()}>×</button>
+        </div>
+        <AddToAI />
+      </dialog>
 
       <form className={s.composer} onSubmit={send}>
         <input

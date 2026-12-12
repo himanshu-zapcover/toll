@@ -93,3 +93,17 @@
 .typing i:nth-child(3) { animation-delay: 0.3s; }
 @keyframes dot { 0%, 80%, 100% { opacity: 0.3; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
 @media (prefers-reduced-motion: reduce) { .typing i { animation: none; } }
+
+/* Connector nudge. */
+.sheet .alt { background: none; box-shadow: none; padding: 0; font-size: 13.5px; font-weight: 600; color: #4338ca; text-align: center; transform: none; }
+.sheet .alt:hover { background: none; text-decoration: underline; }
+.nudge { margin-top: 10px; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; background: rgba(99, 91, 255, 0.07); border: 1px solid rgba(99, 91, 255, 0.25); }
+.nudge div { flex: 1; display: grid; font-size: 14px; color: var(--muted); }
+.nudge strong { font-size: 15px; color: var(--fg); }
+.nudge button { padding: 8px 16px; font-size: 14px; box-shadow: none; white-space: nowrap; }
+.page .x { background: none; box-shadow: none; padding: 0 4px; font-size: 22px; line-height: 1; color: #94a3b8; transform: none; }
+.page .x:hover { background: none; color: var(--fg); }
+.dialog { margin: auto; width: min(520px, calc(100vw - 32px)); padding: 24px; border: 0; border-radius: 20px; box-shadow: 0 40px 80px -20px rgba(15, 23, 42, 0.5); }
+.dialog::backdrop { background: rgba(15, 23, 42, 0.45); }
+.dialogHead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.dialogHead h2 { margin: 0; font-size: 20px; }
