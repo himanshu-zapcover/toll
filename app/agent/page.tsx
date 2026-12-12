@@ -15,8 +15,9 @@ const QUESTION = "What does the EV charging market in Europe look like?";
 const INTRO: Msg = { id: 0, who: "agent", text: "Hi Raj. I'm your research agent. Ask me something." };
 const STEPS = [
   { id: "maya-ev-data", say: "Researching. I found a paid source: Maya's EV charging market data." },
-  { id: "nordic-grid-stats", say: "New source, same wallet. Paying silently." },
-  { id: "maya-ev-data", say: "One more look at the first source. Paying silently again." },
+  { id: "nordic-grid-stats", say: "Found another source from a different publisher. Paying from the same wallet. No new sign-up." },
+  // A seller's own URL behind toll-middleware, not a toll link.
+  { id: "maya-ev-data", path: "/demo-seller/ev-report", say: "Found a report on a publisher's own site, behind Toll middleware. Same wallet again, paying by myself." },
   { id: "ev-premium-report", say: "One premium source left: the EV charging 2027 premium report." },
 ];
 const TEST_CARD = "Test card 4242 4242 4242 4242, any future date, any CVC.";
@@ -103,10 +104,11 @@ export default function AgentPage() {
     await say(g, "error", `${what} failed: ${why}`, { actions: [{ label: "Try again", run: retry }] });
   }
 
+  const seen = useRef({ paths: new Set<string>(), balance: "" }); // for the closing summary
   async function buy(g: number, i: number, quiet = false) {
     const step = STEPS[i];
     if (!step) return finish(g);
-    const path = `/r/${step.id}`;
+    const path = ("path" in step && step.path) || `/r/${step.id}`;
     const url = `${path}?return=agent`; // so Checkout sends the human back to this chat
     const next = () => void buy(g, i + 1);
     // Memory first: another Toll tab can clear localStorage, and that must not lose the wallet mid-run.
@@ -129,6 +131,8 @@ export default function AgentPage() {
       const charged = r.headers.get("x-toll-charged") ?? "?";
       spent.current.cents += Math.round(parseFloat(charged.replace("$", "")) * 100) || 0;
       spent.current.calls += 1;
+      seen.current.paths.add(path);
+      seen.current.balance = r.headers.get("x-toll-balance") ?? "";
       await say(g, "detail", `200 OK · charged ${charged} · balance ${r.headers.get("x-toll-balance") ?? "?"}`);
       const j = r.json;
       const finding =
@@ -261,6 +265,9 @@ export default function AgentPage() {
         "3. The Nordics have the most spare grid capacity.",
         "",
         `Total spent: $${(cents / 100).toFixed(2)} across ${calls} paid call${calls === 1 ? "" : "s"}.`,
+        `Paid sources used: ${seen.current.paths.size}, one of them on the publisher's own site.`,
+        `Balance left: ${seen.current.balance || "see the wallet"}.`,
+        "One wallet, one sign-up, one Stripe invoice.",
       ].join("\n"),
       {
         actions: [
@@ -276,6 +283,7 @@ export default function AgentPage() {
     localStorage.removeItem(TOKEN_KEY);
     tokenRef.current = null;
     spent.current = { cents: 0, calls: 0 };
+    seen.current = { paths: new Set(), balance: "" };
     clicked.current.clear();
     setMsgs([INTRO]);
     setInput(QUESTION);

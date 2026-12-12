@@ -70,3 +70,26 @@ td a { word-break: break-all; } th { white-space: nowrap; }
 html { scroll-behavior: smooth; }
 .snippet { margin: 8px 0 12px; padding: 12px 14px; border-radius: 10px; background: #0b1020; color: #e2e8f0; font: 13px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; overflow-x: auto; white-space: pre; }
 details summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
+
+/* Polish pass: match the landing page (overrides above, no markup changes). */
+:root { --accent: #635bff; --bg: #fbfbfe; }
+body {
+  background:
+    radial-gradient(40% 420px at 85% 0%, rgba(99, 91, 255, 0.13), transparent 70%),
+    radial-gradient(35% 380px at 10% 0%, rgba(0, 212, 255, 0.10), transparent 70%),
+    var(--bg);
+  background-repeat: no-repeat;
+}
+h1 { font-size: 40px; font-weight: 760; letter-spacing: -0.035em; }
+header p { font-size: 18px; }
+h2 { font-size: 22px; letter-spacing: -0.015em; }
+.card { border-radius: 18px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 32px -18px rgba(15, 23, 42, 0.18); }
+.balance { font-size: 64px; background: linear-gradient(90deg, #0f172a, #635bff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+button { border-radius: 999px; padding: 12px 22px; box-shadow: 0 8px 20px -10px rgba(99, 91, 255, 0.7); transition: background 0.12s, transform 0.12s; }
+button:hover:not(:disabled):not(.link) { background: #4f46e5; transform: translateY(-1px); }
+button:disabled, button.link { box-shadow: none; }
+input { border-color: #cbd5e1; border-radius: 12px; }
+input:focus { border-color: var(--accent); }
+.notice { background: rgba(99, 91, 255, 0.07); border-color: rgba(99, 91, 255, 0.22); border-radius: 12px; }
+th { font-size: 12px; letter-spacing: 0.07em; }
+ol { padding-left: 22px; display: grid; gap: 12px; }
