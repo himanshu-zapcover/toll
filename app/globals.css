@@ -97,3 +97,17 @@ ol { padding-left: 22px; display: grid; gap: 12px; }
 .snippet { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 100%; }
 .card, .grid > *, ol > li { min-width: 0; }
 .notice { overflow-wrap: anywhere; }
+/* Mobile pass. */
+.balance { background: none; color: var(--fg); } /* gradient text hid the number while the change flash played */
+.grid { grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); }
+.card { overflow-x: auto; }
+@media (max-width: 600px) {
+  main { padding: 20px 14px 48px; }
+  h1 { font-size: 30px; }
+  header p { font-size: 16px; }
+  .card { padding: 18px; }
+  .balance { font-size: 48px; }
+  table { font-size: 14px; }
+  th, td { padding: 8px 6px; }
+  form.inline { grid-template-columns: 1fr; }
+}

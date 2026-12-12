@@ -111,3 +111,14 @@
 .text .cite { text-decoration: none; }
 .source { scroll-margin-top: 12px; }
 .source:target { border-color: #635bff; box-shadow: 0 0 0 3px rgba(99, 91, 255, 0.2); }
+/* Mobile pass. */
+@media (max-width: 600px) {
+  .top { padding: 12px 0; gap: 8px; }
+  .top > span { gap: 10px; font-size: 13px; }
+  .top > span a { display: none; }
+  .top button, .pill { white-space: nowrap; }
+  .brand { font-size: 22px; }
+  .source, .sheet { width: 100%; }
+  .chip { font-size: 13px; border-radius: 14px; }
+  .nudge { flex-wrap: wrap; }
+}

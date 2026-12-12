@@ -79,3 +79,10 @@
   .email { display: none; }
   .hero { font-size: 52px; }
 }
+@media (max-width: 600px) {
+  .page { padding: 0 14px 48px; }
+  .card { padding: 18px; overflow-x: auto; }
+  .tiles { grid-template-columns: 1fr 1fr; }
+  .liveText { display: none; }
+  .table th, .table td { padding: 9px 4px; font-size: 13.5px; }
+}
