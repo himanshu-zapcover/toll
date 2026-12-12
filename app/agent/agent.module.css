@@ -47,3 +47,12 @@
 .actions { padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: #fff; box-shadow: 0 12px 32px -18px rgba(15, 23, 42, 0.25); }
 .btn { border-radius: 999px; padding: 12px 22px; box-shadow: 0 8px 20px -10px rgba(99, 91, 255, 0.7); }
 .secondary { box-shadow: none; border-color: #cbd5e1; }
+
+/* The paid content the agent received. */
+.card { align-self: flex-start; max-width: 82%; }
+.card .text {
+  background: #fff; border: 1px solid rgba(99, 91, 255, 0.3); border-left: 4px solid #635bff; border-radius: 14px;
+  padding: 14px 18px; font-size: 15.5px; line-height: 1.65; color: #334155;
+  box-shadow: 0 12px 32px -18px rgba(15, 23, 42, 0.25);
+}
+.card .text::first-line { font-weight: 700; font-size: 17px; color: var(--fg); }

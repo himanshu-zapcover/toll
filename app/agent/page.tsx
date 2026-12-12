@@ -5,7 +5,7 @@ import Link from "next/link";
 import s from "./agent.module.css";
 
 type Action = { label: string; run?: () => void; href?: string; secondary?: boolean };
-type Msg = { id: number; who: "agent" | "raj" | "detail" | "error"; text: string; hint?: string; actions?: Action[] };
+type Msg = { id: number; who: "agent" | "raj" | "detail" | "error" | "card"; text: string; hint?: string; actions?: Action[] };
 type Paywall = { topup_url?: string; claim_url?: string; price?: string };
 type Reply = { status: number; headers: Headers; text: string; json: Record<string, unknown> | null };
 
@@ -21,6 +21,31 @@ const STEPS = [
   { id: "ev-premium-report", say: "One premium source left: the EV charging 2027 premium report." },
 ];
 const TEST_CARD = "Test card 4242 4242 4242 4242, any future date, any CVC.";
+
+type J = Record<string, unknown> | null;
+const big = (n: unknown) => (typeof n === "number" ? (n >= 1e6 ? `${(n / 1e6).toFixed(2)}M` : `${Math.round(n / 1000)}k`) : "?");
+/** What the agent actually received, as a short readable excerpt of the paid JSON. */
+function excerpt(j: J, charged: string): string {
+  if (!j) return "";
+  const lines = [str(j.title) || "Paid source", `Publisher: ${str(j.publisher) || "Independent publisher"}`];
+  const rows = Array.isArray(j.countries) ? (j.countries as Record<string, unknown>[]) : [];
+  if (j.europe_total_public_points) {
+    lines.push(`Public charge points, Europe: ${big(j.europe_total_public_points)} (+${j.yoy_growth_pct}% YoY)`);
+    lines.push(`Top markets: ${rows.slice(0, 3).map((c) => `${c.country} ${big(c.public_points)}`).join(", ")}`);
+  }
+  const head = j.ev_charging_headroom as Record<string, unknown> | undefined;
+  if (head) {
+    lines.push(`Spare peak capacity: ${head.spare_peak_capacity_gw} GW · EV charging is ${head.share_of_peak_load_from_ev_charging_pct}% of peak load`);
+    lines.push(`Most constrained area: ${head.most_constrained_area}`);
+  }
+  if (j.public_charge_points_2026) lines.push(`Public charge points 2026: ${big(j.public_charge_points_2026)} (+${j.growth_pct}% YoY)`);
+  if (str(j.highlight)) lines.push(str(j.highlight));
+  if (Array.isArray(j.findings)) for (const f of (j.findings as string[]).slice(0, 3)) lines.push(`• ${f}`);
+  const fc = j.forecast_2027 as Record<string, unknown> | undefined;
+  if (fc) lines.push(`2027 forecast: ${big(fc.public_points)} points · ${fc.fast_share_pct}% fast chargers · €${fc.market_size_eur_bn}bn market`);
+  lines.push(`Paid ${charged} · via Toll`);
+  return lines.join("\n");
+}
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const str = (v: unknown) => (typeof v === "string" ? v : "");
@@ -139,6 +164,7 @@ export default function AgentPage() {
         (i === 3 ? str(j?.summary) || str(j?.title) : str(j?.title) || str(j?.summary)) ||
         r.text.replace(/\s+/g, " ").slice(0, 140);
       await say(g, "agent", `Got it: ${finding}`);
+      if (j) await say(g, "card", excerpt(j, charged));
       return next();
     }
 

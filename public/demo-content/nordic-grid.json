@@ -1,13 +1,34 @@
 {
   "note": "Sample data for the Toll demo",
   "title": "Nordic grid capacity stats",
+  "publisher": "Nordic Grid Institute, Oslo",
   "year": 2026,
   "unit": "GW",
   "countries": [
-    { "country": "Norway", "installed_capacity_gw": 41, "peak_load_gw": 25, "renewable_share_pct": 98 },
-    { "country": "Sweden", "installed_capacity_gw": 52, "peak_load_gw": 26, "renewable_share_pct": 69 },
-    { "country": "Finland", "installed_capacity_gw": 24, "peak_load_gw": 15, "renewable_share_pct": 54 },
-    { "country": "Denmark", "installed_capacity_gw": 19, "peak_load_gw": 7, "renewable_share_pct": 82 }
+    {
+      "country": "Norway",
+      "installed_capacity_gw": 41,
+      "peak_load_gw": 25,
+      "renewable_share_pct": 98
+    },
+    {
+      "country": "Sweden",
+      "installed_capacity_gw": 52,
+      "peak_load_gw": 26,
+      "renewable_share_pct": 69
+    },
+    {
+      "country": "Finland",
+      "installed_capacity_gw": 24,
+      "peak_load_gw": 15,
+      "renewable_share_pct": 54
+    },
+    {
+      "country": "Denmark",
+      "installed_capacity_gw": 19,
+      "peak_load_gw": 7,
+      "renewable_share_pct": 82
+    }
   ],
   "ev_charging_headroom": {
     "spare_peak_capacity_gw": 9,
