@@ -289,6 +289,9 @@ export default function AgentPage() {
     const q = input.trim();
     if (!q || startedRef.current) return;
     startedRef.current = true;
+    // Every demo run starts with no wallet, so the 402 and Checkout always show.
+    localStorage.removeItem(TOKEN_KEY);
+    tokenRef.current = null;
     setStarted(true);
     setInput("");
     const g = gen.current;
@@ -299,7 +302,10 @@ export default function AgentPage() {
     <div className={s.page}>
       <nav className={s.top} aria-label="Main">
         <Link className={s.brand} href="/">Toll</Link>
-        <Link href="/dashboard">View dashboard</Link>
+        <span style={{ display: "flex", gap: 16, alignItems: "center" }}>
+          <button type="button" className="link" onClick={reset}>Start fresh demo</button>
+          <Link href="/dashboard">View dashboard</Link>
+        </span>
       </nav>
 
       <p className="notice" role="note">
