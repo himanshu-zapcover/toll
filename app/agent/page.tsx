@@ -10,6 +10,7 @@ type Paywall = { topup_url?: string; claim_url?: string; price?: string };
 type Reply = { status: number; headers: Headers; text: string; json: Record<string, unknown> | null };
 
 const TOKEN_KEY = "toll_token";
+const RESUME_KEY = "toll_agent_resume"; // chat transcript kept while the tab is away at Stripe Checkout
 const QUESTION = "What does the EV charging market in Europe look like?";
 const INTRO: Msg = { id: 0, who: "agent", text: "Hi Raj. I'm your research agent. Ask me something." };
 const STEPS = [
@@ -48,9 +49,36 @@ export default function AgentPage() {
   const spent = useRef({ cents: 0, calls: 0 });
   const endRef = useRef<HTMLDivElement>(null);
 
+  const msgsRef = useRef<Msg[]>(msgs);
   useEffect(() => {
+    msgsRef.current = msgs;
     endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [msgs]);
+
+  // Back from Stripe Checkout (/agent?session=cs_...): restore the chat, claim the token, carry on.
+  const resumed = useRef(false);
+  useEffect(() => {
+    const session = new URLSearchParams(window.location.search).get("session");
+    if (!session || resumed.current) return;
+    resumed.current = true;
+    window.history.replaceState(null, "", window.location.pathname);
+    let i = 0;
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(RESUME_KEY) ?? "null") as { i: number; spent: typeof spent.current; msgs: Msg[] } | null;
+      if (saved) {
+        i = saved.i;
+        spent.current = saved.spent;
+        nextId.current = Math.max(0, ...saved.msgs.map((m) => m.id)) + 1;
+        setMsgs(saved.msgs);
+      }
+    } catch {}
+    sessionStorage.removeItem(RESUME_KEY);
+    startedRef.current = true;
+    setStarted(true);
+    setInput("");
+    void poll(gen.current, i, { claim_url: `/claim/${encodeURIComponent(session)}` });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   /** Append a message unless the chat was reset since generation `g`. */
   async function say(g: number, who: Msg["who"], text: string, extra?: Pick<Msg, "hint" | "actions">) {
@@ -78,6 +106,7 @@ export default function AgentPage() {
     const step = STEPS[i];
     if (!step) return finish(g);
     const path = `/r/${step.id}`;
+    const url = `${path}?return=agent`; // so Checkout sends the human back to this chat
     const next = () => void buy(g, i + 1);
     const token = localStorage.getItem(TOKEN_KEY);
     if (!quiet) await say(g, "agent", step.say);
@@ -86,7 +115,7 @@ export default function AgentPage() {
 
     let r: Reply;
     try {
-      r = await call(path, token);
+      r = await call(url, token);
     } catch (e) {
       return fail(g, `GET ${path}`, null, e, () => void buy(g, i, true));
     }
@@ -153,37 +182,31 @@ export default function AgentPage() {
     return fail(g, `GET ${path}`, r, null, () => void buy(g, i, true));
   }
 
-  /** Open Stripe Checkout in a new tab, then poll claim_url until the wallet token arrives. */
+  /** Go to Stripe Checkout in this tab. Checkout returns to /agent?session=..., where the chat resumes. */
   async function pay(g: number, i: number, known: Paywall | null) {
     let p = known;
     if (!p) {
       // insufficient_balance carries no topup_url: an unauthenticated call mints a fresh one.
-      // Open the tab now, inside the click, so the popup blocker allows it.
-      const tab = window.open("", "_blank");
       try {
-        const r = await call(`/r/${STEPS[i].id}`);
-        if (r.status !== 402 || !r.json?.topup_url || !r.json?.claim_url) {
-          tab?.close();
-          return fail(g, "Creating the top-up", r, null, () => void pay(g, i, null));
-        }
+        const r = await call(`/r/${STEPS[i].id}?return=agent`);
+        if (r.status !== 402 || !r.json?.topup_url) return fail(g, "Creating the top-up", r, null, () => void pay(g, i, null));
         p = r.json as Paywall;
         localStorage.removeItem(TOKEN_KEY);
-        if (tab) {
-          tab.opener = null;
-          tab.location.href = p.topup_url!;
-        }
       } catch (e) {
-        tab?.close();
         return fail(g, "Creating the top-up", null, e, () => void pay(g, i, null));
       }
-    } else {
-      window.open(p.topup_url, "_blank", "noopener");
     }
-    return poll(g, i, p);
+    await say(g, "agent", "Opening Stripe Checkout…");
+    if (g !== gen.current) return;
+    sessionStorage.setItem(
+      RESUME_KEY,
+      JSON.stringify({ i, spent: spent.current, msgs: msgsRef.current.map(({ actions: _a, hint: _h, ...m }) => m) }),
+    );
+    window.location.href = p.topup_url!;
   }
 
   async function poll(g: number, i: number, p: Paywall) {
-    await say(g, "agent", "Waiting for payment…");
+    await say(g, "agent", "Checking your payment with Stripe…");
     const claim = samePath(p.claim_url!);
     const started = Date.now();
     while (g === gen.current) {
@@ -192,7 +215,7 @@ export default function AgentPage() {
         return say(g, "error", "No payment seen after 5 minutes.", {
           actions: [
             { label: "Keep waiting", run: () => void poll(g, i, p) },
-            { label: "Open Checkout again", secondary: true, run: () => void pay(g, i, p) },
+            { label: "Open Checkout again", secondary: true, run: () => void pay(g, i, null) },
           ],
         });
       }
@@ -270,7 +293,7 @@ export default function AgentPage() {
     <div className={s.page}>
       <nav className={s.top} aria-label="Main">
         <Link className={s.brand} href="/">Toll</Link>
-        <Link href="/dashboard">Dashboard</Link>
+        <Link href="/dashboard">View dashboard</Link>
       </nav>
 
       <div className={s.list} role="log" aria-live="polite" aria-label="Conversation">

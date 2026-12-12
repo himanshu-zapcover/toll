@@ -127,7 +127,7 @@ async function meteredPriceId(): Promise<string> {
 }
 
 /** Step 2: a Checkout Session for the top-up. Its id doubles as the claim ticket. */
-export async function createTopup(base: string, resourceId: string) {
+export async function createTopup(base: string, resourceId: string, returnTo: 'dashboard' | 'agent' = 'dashboard') {
   const s = await stripe().checkout.sessions.create({
     mode: 'payment',
     line_items: [
@@ -141,7 +141,7 @@ export async function createTopup(base: string, resourceId: string) {
       },
     ],
     metadata: { toll_topup: '1', resource: resourceId },
-    success_url: `${base}/dashboard?session={CHECKOUT_SESSION_ID}`,
+    success_url: `${base}/${returnTo}?session={CHECKOUT_SESSION_ID}`,
     cancel_url: `${base}/agent`,
   });
   return { topup_url: s.url!, claim_url: `${base}/claim/${s.id}` };

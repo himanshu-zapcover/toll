@@ -32,7 +32,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
 
     const price = usd(r.resource.price_cents);
     if (r.reason === 'payment_required') {
-      const { topup_url, claim_url } = await createTopup(base, id);
+      const { topup_url, claim_url } = await createTopup(base, id, new URL(req.url).searchParams.get('return') === 'agent' ? 'agent' : 'dashboard');
       const topup = usd(TOPUP_CENTS);
       return json(
         {
