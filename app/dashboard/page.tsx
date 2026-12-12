@@ -203,7 +203,7 @@ export default function Home() {
 
               <div className="row">
                 <button type="button" onClick={advance} disabled={clockBusy}>Advance clock 1 month (demo)</button>
-                {clockBusy && <span role="status">Stripe is advancing time…</span>}
+                {clockBusy && <span role="status">Stripe is advancing time. This takes about a minute, and the invoice appears below on its own.</span>}
               </div>
               <p className="small">Jumps this wallet&rsquo;s Stripe test clock to month end so Stripe issues the real invoice.</p>
             </>
